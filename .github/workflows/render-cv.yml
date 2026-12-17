@@ -9,6 +9,7 @@ on:
       - "_data/awards.yml"
       - "_data/grants.yml"
       - "_data/media.yml"
+      - "_data/talks.yml"
       - "_bibliography/papers.bib"
       - "bin/generate_rendercv_input.py"
       - "assets/rendercv/design.yaml"

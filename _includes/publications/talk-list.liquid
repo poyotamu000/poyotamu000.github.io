@@ -1,0 +1,22 @@
+<ol class="bibliography">
+  {% for entry in entries %}
+    {% assign talk_title = entry.title %}
+    {% assign talk_event = entry.event %}
+    {% if entry.url and entry.title %}
+      {% capture talk_title %}<a href="{{ entry.url }}">{{ entry.title }}</a>{% endcapture %}
+    {% elsif entry.url %}
+      {% capture talk_event %}<a href="{{ entry.url }}">{{ entry.event }}</a>{% endcapture %}
+    {% endif %}
+    {% capture talk_line %}
+      {%- if entry.title %}, "<span class="pub-title">{{ talk_title }}</span>"{% endif -%}
+      {%- if entry.event %}, <em>{{ talk_event }}</em>{% endif -%}
+      {%- if entry.organizer %}, {{ entry.organizer }}{% endif -%}
+      {%- if entry.location %}, {{ entry.location }}{% endif -%}
+      {%- if entry.date %}, {{ entry.date }}{% endif -%}
+    {% endcapture %}
+    <li>
+      {{ talk_line | strip | remove_first: ', ' }}.
+      {%- if entry.summary %} {{ entry.summary | markdownify | remove: '<p>' | remove: '</p>' }}{% endif %}
+    </li>
+  {% endfor %}
+</ol>

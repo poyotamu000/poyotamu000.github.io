@@ -6,6 +6,7 @@ PDF-oriented sections for RenderCV generation:
 - Awards: from _data/awards.yml
 - Grants-in-Aid and Scholarship: from _data/grants.yml
 - Media: from _data/media.yml
+- Invited Talks: from _data/talks.yml
 - Publications: from _bibliography/papers.bib grouped by pubtype
 """
 
@@ -272,6 +273,35 @@ def build_media_section(media: list[dict], profile: str) -> list[dict]:
     return bullets
 
 
+def build_talks_section(talks: list[dict], profile: str) -> list[dict]:
+    bullets: list[dict] = []
+    for item in talks:
+        title = to_text(item.get("title", ""))
+        event = to_text(item.get("event", ""))
+        organizer = to_text(item.get("organizer", ""))
+        location = to_text(item.get("location", ""))
+        date = to_text(item.get("date", ""))
+        url = to_text(item.get("url", ""))
+
+        if profile == "english":
+            title = strip_japanese_annotation(title)
+            event = strip_japanese_annotation(event)
+            organizer = strip_japanese_annotation(organizer)
+            location = strip_japanese_annotation(location)
+
+        # The title is optional; an entry needs at least a title or an event.
+        if not title and not event:
+            continue
+
+        parts = [f'"{title}"'] if title else []
+        parts += [p for p in [event, organizer, location] if p]
+        body = ", ".join(parts)
+        bullet = f"{date} - {body}" if date else body
+        bullet += format_link(url)
+        bullets.append({"bullet": bullet})
+    return bullets
+
+
 def extract_field(entry: str, field: str) -> str:
     match = re.search(rf"\b{re.escape(field)}\s*=", entry, flags=re.IGNORECASE)
     if not match:
@@ -440,6 +470,7 @@ def main() -> None:
     parser.add_argument("--awards", default="_data/awards.yml")
     parser.add_argument("--grants", default="_data/grants.yml")
     parser.add_argument("--media", default="_data/media.yml")
+    parser.add_argument("--talks", default="_data/talks.yml")
     parser.add_argument("--bib", default="_bibliography/papers.bib")
     parser.add_argument(
         "--profile",
@@ -461,6 +492,7 @@ def main() -> None:
     awards = load_yaml(Path(args.awards)).get("entries", [])
     grants = load_yaml(Path(args.grants)).get("entries", [])
     media = load_yaml(Path(args.media)).get("entries", [])
+    talks = load_yaml(Path(args.talks)).get("entries", []) or []
 
     sections["Awards"] = build_awards_section(awards, args.profile)
     sections["Grants-in-Aid and Scholarship"] = build_grants_section(grants, args.profile)
@@ -478,6 +510,12 @@ def main() -> None:
             continue
         matched_heading = next((h for h in publications_by_group if h == heading or h.startswith(f"{heading} (")), heading)
         sections[matched_heading] = publications_by_group.get(matched_heading, [{"bullet": "No publications listed yet."}])
+
+    # Invited talks follow the publications; the section is omitted while empty.
+    sections.pop("Invited Talks", None)
+    talk_bullets = build_talks_section(talks, args.profile)
+    if talk_bullets:
+        sections["Invited Talks"] = talk_bullets
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as f:

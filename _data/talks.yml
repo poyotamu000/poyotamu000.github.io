@@ -1,0 +1,27 @@
+# Invited talks, shown on the Works & Publications page and in the RenderCV PDFs.
+# List newest first.
+#
+# Fields (title or event is required):
+#   title:     talk title (optional)
+#   event:     event / venue name
+#   organizer: organizing body (optional)
+#   location:  city or venue (optional)
+#   date:      YYYY-MM-DD
+#   url:       link to the event page (optional; linked on the title, or on the event if no title)
+#   summary:   extra note, markdown allowed (optional; website only)
+#
+# For Japanese text, follow the same convention as awards.yml:
+#   "English title, in Japanese 日本語タイトル"
+# The English CV strips everything after ", in Japanese".
+#
+# Example:
+#   - title: Talk Title, in Japanese 講演タイトル
+#     event: Event Name, in Japanese イベント名
+#     organizer: Organizer Name, in Japanese 主催者名
+#     location: Tokyo, Japan
+#     date: 2026-12-01
+#     url: https://example.com/
+entries:
+  - event: ブレインウェア工学研究会
+    organizer: Research Institute of Electrical Communication, Tohoku University, in Japanese 東北大学電気通信研究所
+    date: 2026-12-16

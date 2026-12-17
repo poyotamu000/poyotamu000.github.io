@@ -58,9 +58,18 @@ _styles: |
 
 {% bibliography --template bib-compact --group_by none --query @*[pubtype=domestic_conference] %}
 
-## Awards
+## Invited Talks
 
 {% assign empty_array = '' | split: ',' %}
+{% assign entries = site.data.talks.entries | default: empty_array %}
+{% if entries.size > 0 %}
+{% include publications/talk-list.liquid %}
+{% else %}
+No invited talks listed yet.
+{% endif %}
+
+## Awards
+
 {% assign entries = site.data.awards.entries | default: empty_array %}
 {% if entries.size > 0 %}
 {% include publications/entry-list.liquid %}

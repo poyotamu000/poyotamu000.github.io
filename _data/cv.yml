@@ -97,10 +97,10 @@ cv:
         degree: M.D. Program (withdrawn)
         end_date: 2017-03-31
 
-    # Awards / Grants-in-Aid and Scholarship / Media / Publications
+    # Awards / Grants-in-Aid and Scholarship / Media / Invited Talks / Publications
     # are auto-synced for both website and RenderCV PDF via:
-    # _data/awards.yml, _data/grants.yml, _data/media.yml, _bibliography/papers.bib
-    # and bin/generate_rendercv_input.py.
+    # _data/awards.yml, _data/grants.yml, _data/media.yml, _data/talks.yml,
+    # _bibliography/papers.bib and bin/generate_rendercv_input.py.
 
     # Volunteer:
     #   - company: People's Climate March
