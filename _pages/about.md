@@ -69,7 +69,7 @@ I take a constructive approach, building robotic systems grounded in physiologic
 
 ## Research Keywords
 
-My research explores explores principles of living systems through biomimetic robots.
+My research explores principles of living systems through biomimetic robots.
 
 - Robotics
 - Biomimetics
