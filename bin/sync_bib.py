@@ -11,8 +11,9 @@ Sources (bib-2 itself is only ever read):
 - _bibliography/not_in_bib2.bib        papers that are not registered in bib-2
 - _data/paper_extras.yml               arXiv, video, project page, award, selected, ...
 
-A news entry (_news/paper_*.md) is written for each new journal or international
-conference paper. It can be edited or deleted freely; it is not written again.
+News entries are written for new papers: one per journal paper (_news/paper_*.md)
+and one per conference (_news/conf_*.md), which gives the number of papers and is
+updated when more of them are registered. They can be edited or deleted freely.
 
 bib-2 is expected next to this repository; use --bib2 or $BIB2_DIR otherwise.
 """
@@ -20,6 +21,7 @@ bib-2 is expected next to this repository; use --bib2 or $BIB2_DIR otherwise.
 from __future__ import annotations
 
 import argparse
+import calendar
 import datetime
 import os
 import re
@@ -63,6 +65,8 @@ BIB_FIELDS = [
 STUB_FIELDS = ["arxiv", "video", "html", "award", "selected"]
 EXTRA_FIELDS = STUB_FIELDS + ["website", "pdf", "code", "pubtype"]
 CONTROL_FIELDS = ["hide"]
+# bib-2 keys end with the conference (RSJ2026); these are spelled differently there.
+CONFERENCE_NAMES = {"HUMANOIDS": "Humanoids", "ROBOMEC": "ROBOMECH", "ROBOSYM": "Robotics Symposia"}
 IGNORED_PRIZES = "_ignored_prizes"
 STUB_MARKER = "# ---- papers (newest first) ----"
 
@@ -384,41 +388,94 @@ def render(papers: list[dict]) -> str:
     return "\n".join(out)
 
 
-def new_paper_news(before: list[dict], after: list[dict]) -> dict[Path, str]:
-    """Return {path: content} of the news entries for papers not seen before."""
+def paper_news(before: list[dict], after: list[dict]) -> dict[Path, str]:
+    """Return {path: content} of the news entries to write for papers not seen before."""
     if not before:
         return {}
     today = datetime.date.today()
     keys = {p["key"] for p in before}
     titles = {normalized(p["fields"]["title"]) for p in before}
     entries = {}
+    conferences: dict[tuple[str, str], list[dict]] = {}
+    updated = []
     for paper in after:
         fields = paper["fields"]
-        title = re.sub(r"[{}]", "", fields["title"])
-        if paper["key"] in keys or normalized(title) in titles:
+        new = paper["key"] not in keys and normalized(fields["title"]) not in titles
+        # A paper from years ago that is registered late is not news.
+        new = new and int(fields.get("year", "0")) >= today.year - 1
+        if not fields["pubtype"].endswith("_journal"):
+            conference = (fields.get("booktitle", ""), fields.get("year", ""))
+            conferences.setdefault(conference, []).append(paper)
+            if new and conference not in updated:
+                updated.append(conference)
+        elif new:
+            title, journal = (re.sub(r"[{}]", "", fields.get(name, "")) for name in ("title", "journal"))
+            published = any(fields.get(name) for name in ("doi", "volume", "pages"))
+            status = "published in" if published else "accepted for publication in"
+            path = NEWS / f"paper_{slug(paper['key'])}.md"
+            if not path.exists():
+                entries[path] = news_entry(
+                    f'Our paper "{title}" has been {status} {journal}.',
+                    f'Our paper _"{escape_markdown(title)}"_ has been {status} _{escape_markdown(journal)}_.',
+                    today,
+                )
+    for conference in updated:
+        group = conferences[conference]
+        first = sum(bool(ME.search(p["fields"]["author"].split(" and ")[0])) for p in group)
+        # Domestic conferences with only co-authored papers would flood the news.
+        if not first and group[0]["fields"]["pubtype"].startswith("domestic"):
             continue
-        # Domestic conference papers would flood the news, and a paper from years
-        # ago that is registered late is not news.
-        if fields["pubtype"] == "domestic_conference" or int(fields.get("year", "0")) < today.year - 1:
+        label = group[0]["key"].split(":")[-1]
+        name = conference_name(label, conference[0])
+        count = "1 paper" if len(group) == 1 else f"{len(group)} papers"
+        note = "" if not first else " (first-authored)" if len(group) == 1 else f" ({first} first-authored)"
+        text = f"We have {count} at {name}{note}."
+        path = NEWS / f"conf_{slug(label)}.md"
+        if path.exists():
+            current = path.read_text(encoding="utf-8")
+            pattern = rf"We have \d+ papers? at {re.escape(name)}(?: \([^)]*\))?\."
+            content, found = re.subn(pattern, lambda _: text, current)
+            if not found:
+                print(f"注意: _news/{path.name} は書き換えられているので、件数は手で直してください: {text}")
+            elif content != current:
+                entries[path] = content
             continue
-        venue = re.sub(r"[{}]", "", fields.get("journal") or fields.get("booktitle", ""))
-        text = f'New paper: _"{escape_markdown(title)}"_, {escape_markdown(venue)}.'
-        slug = re.sub(r"[^A-Za-z0-9]+", "_", paper["key"]).strip("_")
-        entries[NEWS / f"paper_{slug}.md"] = "\n".join(
-            [
-                "---",
-                "layout: post",
-                f"title: {yaml_scalar('New paper: ' + title)}",
-                f"date: {today.isoformat()}",
-                "inline: true",
-                "related_posts: false",
-                "---",
-                "",
-                text,
-                "",
-            ]
-        )
+        # bib-2 only has the month, so a paper registered after the conference
+        # gets the last day of that month.
+        month = month_number(group[0]["fields"].get("month", "")) or 12
+        year = int(conference[1])
+        end = datetime.date(year, month, calendar.monthrange(year, month)[1])
+        entries[path] = news_entry(text, escape_markdown(text), min(today, end))
     return entries
+
+
+def conference_name(label: str, booktitle: str) -> str:
+    """RSJ2026 -> RSJ 2026; the full name when the key has another form."""
+    found = re.fullmatch(r"([A-Za-z]+)(20\d\d)", label)
+    if not found:
+        return re.sub(r"[{}]", "", booktitle)
+    return f"{CONFERENCE_NAMES.get(found[1].upper(), found[1])} {found[2]}"
+
+
+def slug(key: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", key).strip("_")
+
+
+def news_entry(title: str, text: str, date: datetime.date) -> str:
+    return "\n".join(
+        [
+            "---",
+            "layout: post",
+            f"title: {yaml_scalar(title)}",
+            f"date: {date.isoformat()}",
+            "inline: true",
+            "related_posts: false",
+            "---",
+            "",
+            text,
+            "",
+        ]
+    )
 
 
 def escape_markdown(text: str) -> str:
@@ -511,9 +568,9 @@ def main() -> None:
     if [p for p in removed if p["key"] not in hidden] and not args.allow_remove:
         fail("論文が消えるので中止しました。意図どおりなら --allow-remove を付けてください")
 
-    news = {path: content for path, content in new_paper_news(before, papers).items() if not path.exists()}
+    news = paper_news(before, papers)
     for path in news:
-        print(f"News に追加: _news/{path.name}")
+        print(f"News {'を更新' if path.exists() else 'に追加'}: _news/{path.name}")
 
     output = render(papers)
     current = read_bib(PAPERS) if PAPERS.exists() else ""
