@@ -1,0 +1,277 @@
+# 論文の追加情報。bin/sync_bib.py が読み込み、_bibliography/papers.bib に反映します。
+#
+# 使い方: 空欄に貼り付けて、python3 bin/sync_bib.py を実行するだけです。
+#   arxiv:    arXiv番号かURL
+#   video:    動画のURL
+#   html:     プロジェクトページのURL
+#   award:    赤字で表示する受賞名
+#   selected: true にすると About の Selected Publications に載る
+#
+# 新しい論文の空欄は、実行時にこのファイルの先頭へ自動で追加されます
+# (国内会議は使うことが少ないので、必要なときだけキーごと書き足します)。
+# award が空欄なら、bib-2 の Prize: エントリから題名で探して自動で入ります。
+# doi や pages などを書くと bib-2 の値より優先され、hide: true でサイトに載せません。
+
+# 自動入力や候補表示の対象にしない受賞(bib-2 の Prize: のキー)
+_ignored_prizes:
+  - Prize:Miki:Robosym2023
+  - Prize:Miki:SI2023
+  - Prize:Miki:SICEYAABR2024
+
+# ---- papers (newest first) ----
+
+# 2026 | Robotic physical comparison of biologically motivated and counterfactual sensory arrangements using biomimetic skin
+BiomimeticSkinComparison:Miki:BioBio2026:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+
+# 2026 | Exploring the proprioceptive potential of joint receptors using a biomimetic robotic joint
+JointReceptorsPotential:Miki:SciRep2026:
+  arxiv: 2604.07038
+  video:
+  html:
+  award:
+  selected: true
+
+# 2026 | 生体模倣筋骨格ヒューマノイドから捉え直す接触と受容性（解説記事）
+Uncanny_Valley:Miki:JRSJ2026:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+
+# 2026 | Actively Detachable Surgical Tool Modules for the Surgenoid: Toward Skin-Surgery Tasks with General-Purpose Robots
+DetachableSurgicalToolModules:Tsubaki:ROBIO2026:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+
+# 2026 | A Face Robot which Imitates Human Musculoskeletal Skin System and Its Evaluation on Basic Movement of Facial Expression
+FaceRobot:Kaneko:HUMANOIDS2026:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+
+# 2026 | Design of a Biomimetic Joint-Covering Skin with Tissue-Like Structure to Enhance Proprioception in a Musculoskeletal Humanoid
+JointCoveringSkin:Miki:IROS2026:
+  arxiv: 2608.23304
+  video: https://www.youtube.com/watch?v=L9xU2wMkRRg
+  html: https://poyotamu000.github.io/musashiw-joint-covering-skin/
+  award: SICE International Young Authors Award (SIYA-IROS2026)
+  selected:
+  pages: 14107-14114
+  doi: 10.1109/IROS61738.2026.11776723
+
+# 2025 | Liquid Metal Sloshing for High-Load Active Self-Healing System: An Application to Tendon-Driven Legged Robot
+Nakashima:2025:LiquidMetalSloshing:
+  arxiv:
+  video: https://www.youtube.com/watch?v=6ZZuyH0jLhA
+  html:
+  award:
+  selected:
+
+# 2025 | 高応答性を備え多様なロボットの扱いを可能とするハードウェア抽象化デバイス制御プラットフォーム開発
+Neuro_vm:Miki:JRSJ2024:
+  arxiv:
+  video:
+  html:
+  award: 日本ロボット学会 第40回 学会誌論文賞, FA財団論文賞
+  selected:
+
+# 2024 | Fundamental Three-Dimensional Configuration of Wire-Wound Muscle-Tendon Complex Drive
+MTC-EXPANSION:Ribayashi:HUMANOIDS2024:
+  arxiv: 2411.03838
+  video: https://www.youtube.com/watch?v=EDeAqg7aAb4
+  html:
+  award:
+  selected:
+
+# 2024 | Vlimb: A Wire-Driven Wearable Robot for Bodily Extension, Balancing Powerfulness and Reachability
+Vlimb:Sawaguchi:HUMANOIDS2024:
+  arxiv: 2411.09565
+  video: https://www.youtube.com/watch?v=JIRoCHnsVrw
+  html:
+  award:
+  selected:
+
+# 2024 | Construction of Musculoskeletal Simulation for Shoulder Complex with Ligaments and Its Validation via Model Predictive Control
+ShoulderMPC:Sahara:IROS2024:
+  arxiv: 2410.05931
+  video:
+  html: https://sahara-yuta.github.io/projects/shoulder-complex-simulation
+  award:
+  selected:
+
+# 2024 | Patterned Structure Muscle : Arbitrary Shaped Wire-driven Artificial Muscle Utilizing Anisotropic Flexible Structure for Musculoskeletal Robots
+PSM:Yoshimura:IROS2024:
+  arxiv: 2410.07682
+  video:
+  html:
+  award: SICE International Young Authors Award (SIYA-IROS2024), IEEE RAS Japan Joint Chapter Young Award (2024)
+  selected:
+  title: "Patterned Structure Muscle : Arbitrary Shaped Wire-driven Artificial Muscle Utilizing Anisotropic Flexible Structure for Musculoskeletal Robots"
+
+# 2024 | Designing Fluid-Exuding Cartilage for Biomimetic Robots Mimicking Human Joint Lubrication Function
+FluidExudingCartilage:Miki:RoboSoft2024:
+  arxiv: 2404.06740
+  video:
+  html:
+  award:
+  selected:
+
+# 2023 | Development of a Wire-Wound Muscle-Tendon Complex Drive and Its Application to a Two-Dimensional Robot Configuration
+MTC-2D:Ribayashi:HUMANOIDS2023:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  doi: 10.1109/Humanoids57100.2023.10375220
+
+# 2023 | Fusion of Body and Environment with Movable Carabiners for Wire-Driven Robots Toward Expansion of Physical Capabilities
+Carabiner:Yuzaki:HUMANOIDS2023:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  doi: 10.1109/Humanoids57100.2023.10375200
+
+# 2023 | 人の関節潤滑機能を模した人体模倣ロボットの液体滲出軟骨機構の構成法
+FluidExudingCartilage:Miki:SI2023:
+  arxiv:
+  video:
+  html:
+  award: 優秀講演賞
+  selected:
+
+# 2023 | System Architecture and Real-World Task Realization of Musculoskeletal Wheeled Robot Musashi-W with Various Hardware Components
+TableSettingSystem:Miki:IAS18:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  pages: 109--122
+  doi: 10.1007/978-3-031-44851-5_9
+
+# 2023 | Fault Mitigation and Fault Tolerant Humanoid System against Contact Impact
+FaultTolerant:T-Hiraoka:IAS18:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  pages: 353--366
+  doi: 10.1007/978-3-031-44851-5_27
+
+# 2023 | Muscle-Tendon Complex-Inspired Deformable Exteriors as a Wire-Drive Extension
+MTC2DProperty:Ribayashi:AMAM2023:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  doi: 10.18910/92308
+
+# 2023 | 多種ロボットの扱いと高応答性を両立したハードウェア抽象化デバイス制御プラットフォーム開発
+NeuroVMwithApplicationExample:Miki:ROBOSYM2022:
+  arxiv:
+  video:
+  html:
+  award: 第3回日本ロボット学会ロボティクスシンポジア優秀研究・技術賞
+  selected:
+
+# 2022 | Adaptive Body Schema Learning System Considering Additional Muscles for Musculoskeletal Humanoids
+AdaptiveBodySchema:Kawaharazuka:RAL:
+  arxiv: 2411.06322
+  video: https://www.youtube.com/watch?v=cc0223BgKlA
+  html:
+  award:
+  selected:
+
+# 2022 | Dynamic Cloth Manipulation Considering Variable Stiffness and Material Change Using Deep Predictive Model With Parametric Bias
+DynamicClothManipulation:Kawaharazuka:Frontiers:
+  arxiv: 2409.15635
+  video: https://www.youtube.com/watch?v=wDJmIL0ZkbE
+  html:
+  award:
+  selected:
+
+# 2022 | Hardware Design and Learning-Based Software Architecture of Musculoskeletal Wheeled Robot Musashi-W for Real-World Applications
+MusashiWheeledDesign:Kawaharazuka:HUMANOIDS2022:
+  arxiv: 2403.11729
+  video: https://www.youtube.com/watch?v=VhBfpYB-QxI
+  html:
+  award: Best Interactive Paper Award Finalist
+  selected:
+  doi: 10.1109/Humanoids53995.2022.10000123
+
+# 2022 | Design of Robot Foot with Outer Edge Measurement Structure and Chair Rotation Motion by Friction Control
+MusashiChairTurn:Ribayashi:HUMANOIDS2022:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  doi: 10.1109/Humanoids53995.2022.10000127
+
+# 2022 | Learning of Balance Controller Considering Changes in Body State for Musculoskeletal Humanoids
+MusashiLearningBalancer:Kawaharazuka:IROS2022:
+  arxiv: 2405.11803
+  video: https://www.youtube.com/watch?v=OZh__9a4OTQ
+  html:
+  award:
+  selected:
+  doi: 10.1109/IROS47612.2022.9981051
+
+# 2022 | DIJE: Dense Image Jacobian Estimation for Robust Robotic Self-Recognition and Visual Servoing
+DenseImageJacobian:Toshimitsu:IROS2022:
+  arxiv:
+  video: https://www.youtube.com/watch?v=7wFUZGFtjLE
+  html:
+  award:
+  selected:
+  doi: 10.1109/IROS47612.2022.9981868
+
+# 2022 | Imitation Behavior of the Outer Edge of the Foot by Humanoids Using a Simplified Contact State Representation
+MusashiFootImitation:Ribayashi:IROS2022:
+  arxiv:
+  video:
+  html:
+  award:
+  selected:
+  doi: 10.1109/IROS47612.2022.9981673
+
+# 2022 | RAMIEL: A Parallel-Wire Driven Monopedal Robot for High and Continuous Jumping
+RAMIEL:T-Suzuki:IROS2022:
+  arxiv: 2311.04573
+  video: https://www.youtube.com/watch?v=dPmIMdITTwM
+  html: https://tenrobo18.github.io/ramiel-iros2022/
+  award: SICE International Young Authors Award (SIYA-IROS2022)
+  selected:
+  doi: 10.1109/IROS47612.2022.9981963
+
+# 2022 | 深層予測モデル学習による可変剛性と素材変化を考慮した動的柔軟布操作
+DynamicClothManipulation:Kawaharazuka:ROBOMEC2022:
+  arxiv:
+  video:
+  html:
+  award: 日本機械学会ベストデモンストレーション賞
+  selected:
+
+# 2022 | パラレルワイヤ型一本脚跳躍ロボットRAMIELの設計と跳躍動作の実現
+RAMIEL:Suzuki:ROBOMEC2022:
+  arxiv:
+  video:
+  html:
+  award: 日本機械学会ベストデモンストレーション賞
+  selected:
