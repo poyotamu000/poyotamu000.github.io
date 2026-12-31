@@ -13,7 +13,10 @@
 #
 # For Japanese text, follow the same convention as awards.yml:
 #   "English title, in Japanese 日本語タイトル"
-# The English CV strips everything after ", in Japanese".
+# The English CV and News strip everything after ", in Japanese".
+# If there is no English name, just write the Japanese one: News shows it as is,
+# and the English CV leaves it out and shows the remaining fields, such as the
+# organizer. A talk with no English field at all is left out of the English CV.
 #
 # Example:
 #   - title: Talk Title, in Japanese 講演タイトル
@@ -23,6 +26,6 @@
 #     date: 2026-12-01
 #     url: https://example.com/
 entries:
-  - event: ブレインウェア工学研究会
+  - event: Brainware Research Project, in Japanese ブレインウェア工学研究会
     organizer: Research Institute of Electrical Communication, Tohoku University, in Japanese 東北大学電気通信研究所
     date: 2026-12-16

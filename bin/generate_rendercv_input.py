@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import copy
 import re
+import sys
 from pathlib import Path
 
 import yaml
@@ -187,6 +188,11 @@ def strip_japanese_annotation(text: str) -> str:
     return value
 
 
+def drop_japanese_parts(parts: list[str]) -> list[str]:
+    """Leave out the parts without an English version."""
+    return [p for p in parts if not re.search(r"[ぁ-んァ-ヶ一-龠]", p)]
+
+
 def format_link(url: str | None) -> str:
     if not url:
         return ""
@@ -295,6 +301,11 @@ def build_talks_section(talks: list[dict], profile: str) -> list[dict]:
 
         parts = [f'"{title}"'] if title else []
         parts += [p for p in [event, organizer, location] if p]
+        if profile == "english":
+            parts = drop_japanese_parts(parts)
+            if not parts:
+                print(f"Left out of the English CV (no English text): talk on {date}", file=sys.stderr)
+                continue
         body = ", ".join(parts)
         bullet = f"{date} - {body}" if date else body
         bullet += format_link(url)
