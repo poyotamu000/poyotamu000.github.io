@@ -2,6 +2,7 @@
   News = hand-written entries in _news/ + awards (_data/awards.yml) + invited talks (_data/talks.yml).
   bin/sync_bib.py adds an entry to _news/ for each new paper.
   Awards and talks up to auto_since are left out, as are entries with `news: false`.
+  The about page shows the newest announcements.limit items; the rest can be expanded.
 {% endcomment %}
 {% assign auto_since = 20260401 %}
 {% assign empty_array = '' | split: ',' %}
@@ -77,6 +78,22 @@
         {% endfor %}
       </table>
     </div>
+    {% if news_size > news_limit %}
+      <details>
+        <summary style="cursor: pointer; color: var(--global-theme-color)">Older news ({{ news_size | minus: news_limit }})</summary>
+        <div class="table-responsive">
+          <table class="table table-sm table-borderless">
+            {% for row in news offset: news_limit %}
+              {% assign cells = row | split: '@@' %}
+              <tr>
+                <th scope="row" style="width: 20%">{{ cells[0] | strip | date: '%b %d, %Y' }}</th>
+                <td>{{ cells[1] | strip }}</td>
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      </details>
+    {% endif %}
   {% else %}
     <p>No news so far...</p>
   {% endif %}
