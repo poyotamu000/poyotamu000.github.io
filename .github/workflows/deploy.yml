@@ -64,6 +64,10 @@ on:
 permissions:
   contents: write
 
+# Deploy one at a time, so that an older build never overwrites a newer one.
+concurrency:
+  group: deploy-${{ github.ref }}
+
 jobs:
   deploy:
     # available images: https://github.com/actions/runner-images#available-images

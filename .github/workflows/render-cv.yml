@@ -19,6 +19,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # to start the deployment
 jobs:
   rendercv:
     name: RenderCV
@@ -92,6 +93,7 @@ jobs:
           name: RenderCV Output
           path: assets/rendercv/rendercv_output
       - name: Push the changes
+        id: push
         run: |
           git config --global user.name "${{ github.actor }}"
           git config --global user.email "${{ github.actor }}@users.noreply.github.com"
@@ -102,3 +104,11 @@ jobs:
           fi
           git commit -m "chore: render the latest CV"
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # A push made with GITHUB_TOKEN does not trigger other workflows, so the
+      # deployment is started here. Otherwise the new PDFs would not go live.
+      - name: Deploy the site with the new CV
+        if: steps.push.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref "${{ github.event.repository.default_branch }}"
