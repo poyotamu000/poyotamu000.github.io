@@ -1,6 +1,61 @@
+{% comment %}
+  News = hand-written entries in _news/ + awards (_data/awards.yml) + invited talks (_data/talks.yml).
+  bin/sync_bib.py adds an entry to _news/ for each new paper.
+  Awards and talks up to auto_since are left out, as are entries with `news: false`.
+{% endcomment %}
+{% assign auto_since = 20260401 %}
+{% assign empty_array = '' | split: ',' %}
+{% assign awards = site.data.awards.entries | default: empty_array %}
+{% assign talks = site.data.talks.entries | default: empty_array %}
+
+{% capture rows %}
+  {% for item in site.news %}
+    {{ item.date | date: '%Y-%m-%d' }}@@
+    {% if item.inline %}
+      {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+    {% else %}
+      <a class="news-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
+    {% endif %}
+    @@@
+  {% endfor %}
+  {% for item in awards %}
+    {% assign day = item.date | date: '%Y%m%d' | plus: 0 %}
+    {% if day > auto_since and item.news != false %}
+      {% assign title = item.title | split: ', in Japanese' | first %}
+      {{ item.date | date: '%Y-%m-%d' }}@@ Received:
+      {% if item.url %}<a href="{{ item.url }}">{{ title }}</a>{% else %}{{ title }}{% endif %}
+      @@@
+    {% endif %}
+  {% endfor %}
+  {% for item in talks %}
+    {% assign day = item.date | date: '%Y%m%d' | plus: 0 %}
+    {% if day > auto_since and item.news != false %}
+      {% assign event = item.event | split: ', in Japanese' | first %}
+      {% assign organizer = item.organizer | split: ', in Japanese' | first %}
+      {% capture talk %}
+        {%- if item.title %}, "{{ item.title | split: ', in Japanese' | first }}"{% endif -%}
+        {%- if event %}, {{ event }}{% endif -%}
+        {%- if organizer %}, {{ organizer }}{% endif -%}
+      {% endcapture %}
+      {% assign talk = talk | strip | remove_first: ', ' %}
+      {{ item.date | date: '%Y-%m-%d' }}@@ Invited talk:
+      {% if item.url %}<a href="{{ item.url }}">{{ talk }}</a>{% else %}{{ talk }}{% endif %}
+      @@@
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+
+{% assign news = empty_array %}
+{% assign raw_rows = rows | split: '@@@' %}
+{% for row in raw_rows %}
+  {% assign news_item = row | strip %}
+  {% if news_item != '' %}{% assign news = news | push: news_item %}{% endif %}
+{% endfor %}
+{% assign news = news | sort | reverse %}
+{% assign news_size = news | size %}
+
 <div class="news">
-  {% if site.news != blank %}
-    {% assign news_size = site.news | size %}
+  {% if news_size > 0 %}
     <div
       class="table-responsive"
       {% if include.limit and page.announcements.scrollable and news_size > 3 %}
@@ -8,22 +63,16 @@
       {% endif %}
     >
       <table class="table table-sm table-borderless">
-        {% assign news = site.news | reverse %}
         {% if include.limit and page.announcements.limit %}
           {% assign news_limit = page.announcements.limit %}
         {% else %}
           {% assign news_limit = news_size %}
         {% endif %}
-        {% for item in news limit: news_limit %}
+        {% for row in news limit: news_limit %}
+          {% assign cells = row | split: '@@' %}
           <tr>
-            <th scope="row" style="width: 20%">{{ item.date | date: '%b %d, %Y' }}</th>
-            <td>
-              {% if item.inline %}
-                {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
-              {% else %}
-                <a class="news-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
-              {% endif %}
-            </td>
+            <th scope="row" style="width: 20%">{{ cells[0] | strip | date: '%b %d, %Y' }}</th>
+            <td>{{ cells[1] | strip }}</td>
           </tr>
         {% endfor %}
       </table>

@@ -11,12 +11,16 @@ Sources (bib-2 itself is only ever read):
 - _bibliography/not_in_bib2.bib        papers that are not registered in bib-2
 - _data/paper_extras.yml               arXiv, video, project page, award, selected, ...
 
+A news entry (_news/paper_*.md) is written for each new journal or international
+conference paper. It can be edited or deleted freely; it is not written again.
+
 bib-2 is expected next to this repository; use --bib2 or $BIB2_DIR otherwise.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
 import re
 import subprocess
@@ -34,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "_bibliography/papers.bib"
 MANUAL = ROOT / "_bibliography/not_in_bib2.bib"
 EXTRAS = ROOT / "_data/paper_extras.yml"
+NEWS = ROOT / "_news"
 
 ME = re.compile(r"Akihiro\s+Miki|Miki\s*,\s*Akihiro|三木\s*章寛", re.IGNORECASE)
 JAPANESE = re.compile(r"[ぁ-んァ-ヶ一-龠]")
@@ -379,6 +384,47 @@ def render(papers: list[dict]) -> str:
     return "\n".join(out)
 
 
+def new_paper_news(before: list[dict], after: list[dict]) -> dict[Path, str]:
+    """Return {path: content} of the news entries for papers not seen before."""
+    if not before:
+        return {}
+    today = datetime.date.today()
+    keys = {p["key"] for p in before}
+    titles = {normalized(p["fields"]["title"]) for p in before}
+    entries = {}
+    for paper in after:
+        fields = paper["fields"]
+        title = re.sub(r"[{}]", "", fields["title"])
+        if paper["key"] in keys or normalized(title) in titles:
+            continue
+        # Domestic conference papers would flood the news, and a paper from years
+        # ago that is registered late is not news.
+        if fields["pubtype"] == "domestic_conference" or int(fields.get("year", "0")) < today.year - 1:
+            continue
+        venue = re.sub(r"[{}]", "", fields.get("journal") or fields.get("booktitle", ""))
+        text = f'New paper: _"{escape_markdown(title)}"_, {escape_markdown(venue)}.'
+        slug = re.sub(r"[^A-Za-z0-9]+", "_", paper["key"]).strip("_")
+        entries[NEWS / f"paper_{slug}.md"] = "\n".join(
+            [
+                "---",
+                "layout: post",
+                f"title: {yaml_scalar('New paper: ' + title)}",
+                f"date: {today.isoformat()}",
+                "inline: true",
+                "related_posts: false",
+                "---",
+                "",
+                text,
+                "",
+            ]
+        )
+    return entries
+
+
+def escape_markdown(text: str) -> str:
+    return re.sub(r"([_*`\[\]<>|])", r"\\\1", text)
+
+
 def report(before: list[dict], after: list[dict]) -> list[dict]:
     """Print the differences and return the papers that would disappear."""
     old = {normalized(p["fields"]["title"]): p for p in before}
@@ -465,12 +511,18 @@ def main() -> None:
     if [p for p in removed if p["key"] not in hidden] and not args.allow_remove:
         fail("論文が消えるので中止しました。意図どおりなら --allow-remove を付けてください")
 
+    news = {path: content for path, content in new_paper_news(before, papers).items() if not path.exists()}
+    for path in news:
+        print(f"News に追加: _news/{path.name}")
+
     output = render(papers)
     current = read_bib(PAPERS) if PAPERS.exists() else ""
     changed = [path.name for path, old, new in ((EXTRAS, original, text), (PAPERS, current, output)) if old != new]
     if not args.dry_run:
         EXTRAS.write_text(text, encoding="utf-8")
         PAPERS.write_text(output, encoding="utf-8")
+        for path, content in news.items():
+            path.write_text(content, encoding="utf-8")
     label = "更新予定" if args.dry_run else "更新"
     print(f"合計 {len(papers)}件 / {label}: {', '.join(changed) or 'なし'}")
 

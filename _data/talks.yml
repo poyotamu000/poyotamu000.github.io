@@ -9,6 +9,7 @@
 #   date:      YYYY-MM-DD
 #   url:       link to the event page (optional; linked on the title, or on the event if no title)
 #   summary:   extra note, markdown allowed (optional; website only)
+#   news:      false keeps the entry out of News, where it is listed automatically (optional)
 #
 # For Japanese text, follow the same convention as awards.yml:
 #   "English title, in Japanese 日本語タイトル"
