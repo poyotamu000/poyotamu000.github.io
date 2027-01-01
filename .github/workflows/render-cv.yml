@@ -20,12 +20,19 @@ on:
 permissions:
   contents: write
   actions: write # to start the deployment
+
+# Render one at a time, each from the newest commit (see "ref" below).
+concurrency:
+  group: render-cv-${{ github.ref }}
+
 jobs:
   rendercv:
     name: RenderCV
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -103,6 +110,7 @@ jobs:
             exit 0
           fi
           git commit -m "chore: render the latest CV"
+          git pull --rebase # something else may have been pushed in the meantime
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # A push made with GITHUB_TOKEN does not trigger other workflows, so the

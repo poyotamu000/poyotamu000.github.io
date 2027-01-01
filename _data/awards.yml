@@ -1,5 +1,6 @@
 # Awards, newest first. New entries are also listed in News automatically;
 # add `news: false` to an entry to keep it out.
+# An entry with only a Japanese title is left out of the English CV PDF.
 entries:
   - title: FA Foundation Paper Award, in Japanese FA財団論文賞
     date: 2026-12-04

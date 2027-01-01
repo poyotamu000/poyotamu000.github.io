@@ -112,7 +112,7 @@ def read_value(text: str, i: int, macros: dict[str, str]) -> tuple[str, int]:
                 if token[:3].lower() not in [m[:3].lower() for m in MONTHS]:
                     print(f"注意: 未定義の文字列マクロ {token}")
             parts.append(macros.get(token.lower(), token))
-        while i < len(text) and text[i] in " \t":
+        while i < len(text) and text[i].isspace():
             i += 1
         if i < len(text) and text[i] == "#":
             i += 1
@@ -388,23 +388,38 @@ def render(papers: list[dict]) -> str:
     return "\n".join(out)
 
 
+def match_papers(before: list[dict], after: list[dict]) -> tuple[list[tuple[dict | None, dict]], list[dict]]:
+    """Pair each paper with its previous version, by key and then by title.
+
+    The title covers keys renamed in bib-2. Returns the pairs (None for a new
+    paper) and the previous papers that are left over.
+    """
+    left = {p["key"]: p for p in before}
+    matches = {p["key"]: left.pop(p["key"]) for p in after if p["key"] in left}
+    for paper in after:
+        if paper["key"] not in matches:
+            title = normalized(paper["fields"]["title"])
+            old = next((p for p in left.values() if normalized(p["fields"]["title"]) == title), None)
+            if old:
+                matches[paper["key"]] = left.pop(old["key"])
+    return [(matches.get(p["key"]), p) for p in after], list(left.values())
+
+
 def paper_news(before: list[dict], after: list[dict]) -> dict[Path, str]:
     """Return {path: content} of the news entries to write for papers not seen before."""
     if not before:
         return {}
     today = datetime.date.today()
-    keys = {p["key"] for p in before}
-    titles = {normalized(p["fields"]["title"]) for p in before}
     entries = {}
     conferences: dict[tuple[str, str], list[dict]] = {}
     updated = []
-    for paper in after:
+    for old, paper in match_papers(before, after)[0]:
         fields = paper["fields"]
-        new = paper["key"] not in keys and normalized(fields["title"]) not in titles
         # A paper from years ago that is registered late is not news.
-        new = new and int(fields.get("year", "0")) >= today.year - 1
+        new = old is None and int(fields.get("year", "0")) >= today.year - 1
         if not fields["pubtype"].endswith("_journal"):
-            conference = (fields.get("booktitle", ""), fields.get("year", ""))
+            # Not the booktitle, which bib-2 has in Japanese and in English.
+            conference = (paper["key"].split(":")[-1].upper(), fields.get("year", ""))
             conferences.setdefault(conference, []).append(paper)
             if new and conference not in updated:
                 updated.append(conference)
@@ -423,10 +438,10 @@ def paper_news(before: list[dict], after: list[dict]) -> dict[Path, str]:
         group = conferences[conference]
         first = sum(bool(ME.search(p["fields"]["author"].split(" and ")[0])) for p in group)
         # Domestic conferences with only co-authored papers would flood the news.
-        if not first and group[0]["fields"]["pubtype"].startswith("domestic"):
+        if not first and any(p["fields"]["pubtype"].startswith("domestic") for p in group):
             continue
         label = group[0]["key"].split(":")[-1]
-        name = conference_name(label, conference[0])
+        name = conference_name(label, group[0]["fields"].get("booktitle", ""))
         count = "1 paper" if len(group) == 1 else f"{len(group)} papers"
         note = "" if not first else " (first-authored)" if len(group) == 1 else f" ({first} first-authored)"
         text = f"We have {count} at {name}{note}."
@@ -484,17 +499,16 @@ def escape_markdown(text: str) -> str:
 
 def report(before: list[dict], after: list[dict]) -> list[dict]:
     """Print the differences and return the papers that would disappear."""
-    old = {normalized(p["fields"]["title"]): p for p in before}
-    new = {normalized(p["fields"]["title"]): p for p in after}
-    for title, paper in new.items():
-        if title not in old:
+    pairs, removed = match_papers(before, after)
+    for old, paper in pairs:
+        if old is None:
             print(f"追加: {paper['fields']['year']} {paper['fields']['title']}")
             continue
         for name in BIB_FIELDS + EXTRA_FIELDS:
-            a, b = old[title]["fields"].get(name, ""), paper["fields"].get(name, "")
+            a, b = old["fields"].get(name, ""), paper["fields"].get(name, "")
             if a != b:
                 print(f"変更: {paper['key']} {name}: {a or '(なし)'} -> {b or '(なし)'}")
-    return [paper for title, paper in old.items() if title not in new]
+    return removed
 
 
 def main() -> None:
@@ -558,6 +572,8 @@ def main() -> None:
             for name, value in found.items():
                 print(f"自動入力: {key} {name}: {value}")
         fields.update({**extra, **found})
+        if fields["pubtype"] not in GROUPS:
+            fail(f"{key}: pubtype は {', '.join(GROUPS)} のどれかです: {fields['pubtype']}")
     hidden = {p["key"] for p in papers if "hide" in p["fields"]}
     papers = [p for p in papers if p["key"] not in hidden]
     papers.sort(key=order)  # again, as the extras may override year or month

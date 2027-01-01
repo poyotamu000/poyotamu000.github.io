@@ -33,6 +33,9 @@ ENGLISH_PUBLICATION_GROUP_KEYS = {
     "international_conference",
 }
 
+# Kana (also half-width) and kanji.
+JAPANESE = re.compile("[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]")
+
 MONTH_NUMBERS = {
     "jan": 1,
     "january": 1,
@@ -181,16 +184,21 @@ def strip_japanese_annotation(text: str) -> str:
         return ""
     # Remove patterns like:
     # - ", in Japanese ..."
-    # - "(in Japanese, ...)"
+    # - "(in Japanese, ...)", which may itself contain a pair of parentheses
     value = re.sub(r"\s*,\s*in\s+japanese\b.*$", "", value, flags=re.IGNORECASE)
-    value = re.sub(r"\s*\(\s*in\s+japanese\s*,\s*.*?\)", "", value, flags=re.IGNORECASE)
+    value = re.sub(r"\s*\(\s*in\s+japanese\s*,(?:[^()]|\([^()]*\))*\)", "", value, flags=re.IGNORECASE)
     value = re.sub(r"\s{2,}", " ", value).strip(" ,")
     return value
 
 
-def drop_japanese_parts(parts: list[str]) -> list[str]:
-    """Leave out the parts without an English version."""
-    return [p for p in parts if not re.search(r"[ぁ-んァ-ヶ一-龠]", p)]
+def english_only(text: str) -> str:
+    """Return the English part of a text, or "" if there is no English version."""
+    value = strip_japanese_annotation(text)
+    return "" if JAPANESE.search(value) else value
+
+
+def skip_untranslated(kind: str, date: str) -> None:
+    print(f"Left out of the English CV (no English text): {kind} on {date}", file=sys.stderr)
 
 
 def format_link(url: str | None) -> str:
@@ -208,8 +216,11 @@ def build_awards_section(awards: list[dict], profile: str) -> list[dict]:
         url = to_text(item.get("url", ""))
 
         if profile == "english":
-            title = strip_japanese_annotation(title)
-            awarder = strip_japanese_annotation(awarder)
+            title = english_only(title)
+            if not title:
+                skip_untranslated("award", date)
+                continue
+            awarder = english_only(awarder)
 
         parts = [p for p in [date, title, awarder] if p]
         if not parts:
@@ -228,8 +239,11 @@ def build_grants_section(grants: list[dict], profile: str) -> list[dict]:
         title = to_text(item.get("title", ""))
         awarder = to_text(item.get("awarder", ""))
         if profile == "english":
-            title = strip_japanese_annotation(title)
-            awarder = strip_japanese_annotation(awarder)
+            title = english_only(title)
+            if not title:
+                skip_untranslated("grant", item.get("start_date", ""))
+                continue
+            awarder = english_only(awarder)
 
         start = to_text(item.get("start_date", ""))
         end = to_text(item.get("end_date", ""))
@@ -268,7 +282,10 @@ def build_media_section(media: list[dict], profile: str) -> list[dict]:
         url = to_text(item.get("url", ""))
 
         if profile == "english":
-            title = strip_japanese_annotation(title)
+            title = english_only(title)
+            if not title:
+                skip_untranslated("media entry", date)
+                continue
 
         if not title and not date:
             continue
@@ -289,23 +306,21 @@ def build_talks_section(talks: list[dict], profile: str) -> list[dict]:
         date = to_text(item.get("date", ""))
         url = to_text(item.get("url", ""))
 
-        if profile == "english":
-            title = strip_japanese_annotation(title)
-            event = strip_japanese_annotation(event)
-            organizer = strip_japanese_annotation(organizer)
-            location = strip_japanese_annotation(location)
-
         # The title is optional; an entry needs at least a title or an event.
         if not title and not event:
             continue
 
+        if profile == "english":
+            title = english_only(title)
+            event = english_only(event)
+            organizer = english_only(organizer)
+            location = english_only(location)
+            if not any([title, event, organizer, location]):
+                skip_untranslated("talk", date)
+                continue
+
         parts = [f'"{title}"'] if title else []
         parts += [p for p in [event, organizer, location] if p]
-        if profile == "english":
-            parts = drop_japanese_parts(parts)
-            if not parts:
-                print(f"Left out of the English CV (no English text): talk on {date}", file=sys.stderr)
-                continue
         body = ", ".join(parts)
         bullet = f"{date} - {body}" if date else body
         bullet += format_link(url)
