@@ -1,0 +1,48 @@
+{% comment %}
+  Invited talks (_data/talks.yml), styled like cv/awards.liquid.
+  The heading is the title, or the event if the talk has no title.
+{% endcomment %}
+
+<ul class="card-text font-weight-light list-group list-group-flush">
+  {% for entry in entries %}
+    {% assign heading = entry.title | default: entry.event %}
+    {% capture details %}
+      {%- if entry.title and entry.event %}, {{ entry.event }}{% endif -%}
+      {%- if entry.organizer %}, {{ entry.organizer }}{% endif -%}
+      {%- if entry.location %}, {{ entry.location }}{% endif -%}
+    {% endcapture %}
+    {% assign details = details | strip | remove_first: ', ' %}
+    <li class="list-group-item">
+      <div class="row">
+        <div class="col-xs-2 col-sm-2 col-md-2 text-center">
+          <table class="table-cv">
+            <tbody>
+              <tr>
+                <td>
+                  <span class="badge font-weight-bold danger-color-dark text-uppercase align-middle" style="min-width: 75px">
+                    {{- entry.date | date: '%Y' -}}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="col-xs-10 col-sm-10 col-md-10 mt-2 mt-md-0">
+          <h6 class="title font-weight-bold ml-1 ml-md-4">
+            {% if entry.url -%}
+              <a href="{{ entry.url }}">{{ heading }}</a>
+            {%- else -%}
+              {{- heading -}}
+            {%- endif %}
+          </h6>
+          {% if details != '' %}
+            <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">{{ details }}</h6>
+          {% endif %}
+          {% if entry.summary %}
+            <p class="ml-1 ml-md-4">{{ entry.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

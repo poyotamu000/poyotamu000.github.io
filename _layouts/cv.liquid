@@ -278,6 +278,18 @@ layout: default
           </div>
         </div>
 
+        {% assign shared_talks = site.data.talks.entries | default: empty_array %}
+        {% if shared_talks.size > 0 %}
+          <a class="anchor" id="invited-talks"></a>
+          <div class="card mt-3 p-3">
+            <h3 class="card-title font-weight-medium">Invited Talks</h3>
+            <div>
+              {% assign entries = shared_talks %}
+              {% include cv/talks.liquid %}
+            </div>
+          </div>
+        {% endif %}
+
         {% comment %} Now render all remaining custom sections {% endcomment %}
         {% for section_pair in cv.sections %}
           {% assign section_title = section_pair[0] %}
