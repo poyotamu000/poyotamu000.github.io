@@ -530,6 +530,12 @@ def main() -> None:
         paper = to_paper(entry)
         if normalized(paper["fields"]["title"]) in known:
             print(f"注意: {paper['key']} は bib-2 に入りました。{MANUAL.name} から消せます")
+        elif paper["fields"]["pubtype"].endswith("_conference") and not (
+            re.search(rf":[A-Za-z]+{paper['fields'].get('year')}$", paper["key"])
+            or paper["key"].split(":")[-1] in {p["key"].split(":")[-1] for p in papers}
+        ):
+            # The news entries count the papers of a conference by the end of the key.
+            fail(f"{MANUAL.name} の {paper['key']}: 学会発表のキーは、末尾を「:IROS2026」のように学会名と年にしてください")
         else:
             papers.append(paper)
 
