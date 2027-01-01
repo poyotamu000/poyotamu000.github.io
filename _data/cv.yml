@@ -25,7 +25,7 @@ cv:
 
   sections:
     Summary:
-      - bullet: a Project Assistant Professor at the University of Tokyo, working on the intersection of biological understanding and intelligent machine design, with a focus on biomimetic robotics to investigate biological systems and their underlying principles.
+      - bullet: a Project Assistant Professor at the University of Tokyo, working at the intersection of biological understanding and intelligent machine design, with a focus on biomimetic robotics to investigate biological systems and their underlying principles.
 
     Research Interests:
       - name: Biomimetic Robotics, Soft Robotics, Musculoskeletal Humanoid, Biological System, Neuroscience, Physiology, Embodied Intelligence, Constructive Understanding, Complex Emergent Systems
@@ -44,7 +44,7 @@ cv:
         #   - Relativity
         #   - Description 2.
       - company: JSPS (Japan Society for the Promotion of Science) #, (in japanese 日本学術振興会)
-        position: JSPS Research Fellowships for young students (DC2)
+        position: JSPS Research Fellowship for Young Scientists (DC2)
         location: Tokyo, Japan
         start_date: 2024-04-01
         end_date: 2026-03-31
