@@ -455,7 +455,8 @@ def build_publications_by_group(bib_path: Path, profile: str) -> dict[str, list[
         if year:
             entry["date"] = format_publication_date(year, month)
         if doi:
-            entry["doi"] = doi if doi.startswith("http") else f"https://doi.org/{doi}"
+            # RenderCV adds https://doi.org/ itself.
+            entry["doi"] = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi)
         elif url:
             entry["url"] = url
 
