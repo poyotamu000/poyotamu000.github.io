@@ -13,3 +13,4 @@ design:
     show_time_spans_in: []
   entries:
     allow_page_break: true
+    degree_width: 1.9cm # keeps "Bachelor" on one line
