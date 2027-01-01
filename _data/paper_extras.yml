@@ -26,7 +26,7 @@ BiomimeticSkinComparison:Miki:BioBio2026:
   video:
   html:
   award:
-  selected:
+  selected: true
 
 # 2026 | Exploring the proprioceptive potential of joint receptors using a biomimetic robotic joint
 JointReceptorsPotential:Miki:SciRep2026:
@@ -66,7 +66,7 @@ JointCoveringSkin:Miki:IROS2026:
   video: https://www.youtube.com/watch?v=L9xU2wMkRRg
   html: https://poyotamu000.github.io/musashiw-joint-covering-skin/
   award: SICE International Young Authors Award (SIYA-IROS2026)
-  selected:
+  selected: true
   pages: 14107-14114
   doi: 10.1109/IROS61738.2026.11776723
 

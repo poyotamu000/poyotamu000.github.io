@@ -80,7 +80,7 @@ My research explores principles of living systems through biomimetic robots.
 
 ## Selected Publications
 
-Selected publications below highlight two directions in my research: one from the perspective of constructive understanding, and one from the perspective of biomimetics and soft robotics.
+The selected publications below represent my research toward a constructive understanding of biological systems, from tissues to the whole body, through biomimetics and soft robotics.
 
 {% bibliography --template bib-compact --group_by none --query @*[selected=true] %}
 
